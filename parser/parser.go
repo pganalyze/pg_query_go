@@ -136,6 +136,9 @@ func DeparseFromProtobuf(input []byte) (result string, err error) {
 }
 
 // ParsePlPgSqlToJSON - Parses the given PL/pgSQL function statement into a parse tree (JSON format)
+//
+// Deprecated: The JSON output format for PL/pgSQL is incomplete and will be
+// replaced by a Protobuf-based variant in a future release.
 func ParsePlPgSqlToJSON(input string) (result string, err error) {
 	inputC := C.CString(input)
 	defer C.free(unsafe.Pointer(inputC))

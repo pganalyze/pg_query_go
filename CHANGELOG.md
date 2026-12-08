@@ -55,6 +55,9 @@
       - In Postgres 18, comments and whitespace between statements are excluded from the
         statements, the next statement starts at the first non-whitespace (and
         non-comment) character
+      - This also applies to `SplitWithParser`: statements no longer include leading
+        whitespace or comments, even when `trimSpace` is `false`. Callers that use the
+        split statements to compute offsets into the original input need to adjust.
   - Normalize:
     - Add support for `NOTIFY` statements
     - Avoid undefined behaviour for overly large parameter references
@@ -82,6 +85,10 @@
     - `FingerprintFullRelname` fingerprints the full relation name, instead of the default
       behavior of ignoring 2+ consecutive digits (which groups queries on
       date/number-suffixed tables together)
+* Deprecate `ParsePlPgSqlToJSON`
+  - This will be replaced by a Protobuf-based PL/pgSQL parse function in a future release
+  - Due to the PL/pgSQL parsing rework, the JSON output no longer includes the returned
+    variable for `RETURN <variable>` statements
 * `MakeNotNullConstraintNode` now sets `IsEnforced` and `InitiallyValid`, matching
   how Postgres 18 represents `NOT NULL` constraints
 

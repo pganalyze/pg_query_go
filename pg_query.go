@@ -89,6 +89,9 @@ func Deparse(tree *ParseResult) (output string, err error) {
 }
 
 // ParsePlPgSqlToJSON - Parses the given PL/pgSQL function statement into a parse tree (JSON format)
+//
+// Deprecated: The JSON output format for PL/pgSQL is incomplete and will be
+// replaced by a Protobuf-based variant in a future release.
 func ParsePlPgSqlToJSON(input string) (result string, err error) {
 	return parser.ParsePlPgSqlToJSON(input)
 }
@@ -181,9 +184,10 @@ func IsUtilityStmt(input string) (result []bool, err error) {
 
 // Summary - Extracts summary information from SQL statement
 //
-// Optionally, you can pass a positive numbered truncateLimit to return a
-// "smart" truncated version of the input statement that is at most limit length.
-// Pass -1 to not truncate.
+// The truncateLimit controls the "smart" truncated version of the input
+// statement returned in the result: pass a positive number to truncate the
+// statement to at most that length, or -1 to skip truncation. Note that 0 is
+// not "no limit": it truncates the entire statement (to "...").
 //
 // The parserOptions control how the statement is parsed, pass 0 for the
 // standard top-level SQL grammar.

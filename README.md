@@ -208,7 +208,10 @@ Available fingerprint options (these can be combined with a bitwise OR):
 | `FingerprintRangeVarPG17Compat`    | combination of the two above, matching Postgres 17 (and pg_query_go v6) fingerprints |
 | `FingerprintFullRelname`           | fingerprint the full relation name instead of ignoring 2+ consecutive digits (which by default groups date/number-suffixed partitions together) |
 
-### Parsing a PL/pgSQL function into JSON (Experimental)
+### Parsing a PL/pgSQL function into JSON (Experimental, Deprecated)
+
+Note: `ParsePlPgSqlToJSON` is deprecated, and will be replaced by a Protobuf-based
+variant in a future release.
 
 Put the following in a new Go package, after having installed pg_query as above:
 
