@@ -242,14 +242,17 @@ func main() {
 }
 ```
 
-Running will output the functions's parse tree as JSON:
+Running will output the function's parse tree as JSON:
 
 ```json
 $ go run main.go
 [
-{"PLpgSQL_function":{"datums":[{"PLpgSQL_var":{"refname":"v_name","datatype":{"PLpgSQL_type":{"typname":"UNKNOWN"}}}},{"PLpgSQL_var":{"refname":"v_version","datatype":{"PLpgSQL_type":{"typname":"UNKNOWN"}}}},{"PLpgSQL_var":{"refname":"found","datatype":{"PLpgSQL_type":{"typname":"UNKNOWN"}}}}],"action":{"PLpgSQL_stmt_block":{"lineno":2,"body":[{"PLpgSQL_stmt_if":{"lineno":3,"cond":{"PLpgSQL_expr":{"query":"v_version IS NULL"}},"then_body":[{"PLpgSQL_stmt_return":{"lineno":4,"expr":{"PLpgSQL_expr":{"query":"v_name"}}}}]}},{"PLpgSQL_stmt_return":{"lineno":6,"expr":{"PLpgSQL_expr":{"query":"v_name || '/' || v_version"}}}}]}}}}
+{"PLpgSQL_function":{"datums":[{"PLpgSQL_var":{"refname":"v_name","datatype":{"PLpgSQL_type":{"typname":"varchar"}}}},{"PLpgSQL_var":{"refname":"v_version","datatype":{"PLpgSQL_type":{"typname":"varchar"}}}},{"PLpgSQL_var":{"refname":"found","datatype":{"PLpgSQL_type":{"typname":"bool"}}}}],"action":{"PLpgSQL_stmt_block":{"lineno":2,"body":[{"PLpgSQL_stmt_if":{"lineno":3,"cond":{"PLpgSQL_expr":{"query":"v_version IS NULL","parseMode":2}},"then_body":[{"PLpgSQL_stmt_return":{"lineno":4}}]}},{"PLpgSQL_stmt_return":{"lineno":6,"expr":{"PLpgSQL_expr":{"query":"v_name || '/' || v_version","parseMode":2}}}}]}}}}
 ]
 ```
+
+Note that `RETURN v_name` (line 4) is output without the returned variable, since
+simple variable returns are not currently included in the JSON output.
 
 ## Benchmarks
 
@@ -260,26 +263,27 @@ go test -test.bench=. -test.run=XXX -test.benchtime 10s -test.benchmem -test.cpu
 goos: darwin
 goarch: arm64
 pkg: github.com/pganalyze/pg_query_go/v18
-BenchmarkParseSelect1-4                          2874156              4186 ns/op            1040 B/op         18 allocs/op
-BenchmarkParseSelect2-4                           824781             14572 ns/op            2832 B/op         57 allocs/op
-BenchmarkParseCreateTable-4                       351037             34591 ns/op            8480 B/op        149 allocs/op
-BenchmarkParseSelect1Parallel-4                  9027080              1320 ns/op            1040 B/op         18 allocs/op
-BenchmarkParseSelect2Parallel-4                  2745390              4369 ns/op            2832 B/op         57 allocs/op
-BenchmarkParseCreateTableParallel-4              1000000             10487 ns/op            8480 B/op        149 allocs/op
-BenchmarkRawParseSelect1-4                       3778771              3183 ns/op             128 B/op          3 allocs/op
-BenchmarkRawParseSelect2-4                       1000000             10985 ns/op             288 B/op          3 allocs/op
-BenchmarkRawParseCreateTable-4                    460714             26397 ns/op            1056 B/op          3 allocs/op
-BenchmarkRawParseSelect1Parallel-4              13338790               902.7 ns/op           128 B/op          3 allocs/op
-BenchmarkRawParseSelect2Parallel-4               4060762              2956 ns/op             288 B/op          3 allocs/op
-BenchmarkRawParseCreateTableParallel-4           1709883              7001 ns/op            1056 B/op          3 allocs/op
-BenchmarkFingerprintSelect1-4                    6394882              1875 ns/op              48 B/op          2 allocs/op
-BenchmarkFingerprintSelect2-4                    2865390              4174 ns/op              48 B/op          2 allocs/op
-BenchmarkFingerprintCreateTable-4                1688920              7143 ns/op              48 B/op          2 allocs/op
-BenchmarkNormalizeSelect1-4                     10604962              1133 ns/op              32 B/op          2 allocs/op
-BenchmarkNormalizeSelect2-4                      6226136              1938 ns/op              64 B/op          2 allocs/op
-BenchmarkNormalizeCreateTable-4                  4542387              2635 ns/op             144 B/op          2 allocs/op
+cpu: Apple M4 Max
+BenchmarkParseSelect1-4                    7806720        1513 ns/op        960 B/op    16 allocs/op
+BenchmarkParseSelect2-4                    2507316        4790 ns/op       2688 B/op    55 allocs/op
+BenchmarkParseCreateTable-4                1000000       11702 ns/op       7952 B/op   147 allocs/op
+BenchmarkParseSelect1Parallel-4           22481062       531.6 ns/op        960 B/op    16 allocs/op
+BenchmarkParseSelect2Parallel-4            7438501        1617 ns/op       2688 B/op    55 allocs/op
+BenchmarkParseCreateTableParallel-4        2991099        4024 ns/op       7952 B/op   147 allocs/op
+BenchmarkRawParseSelect1-4                11654295        1021 ns/op         48 B/op     1 allocs/op
+BenchmarkRawParseSelect2-4                 4038196        2959 ns/op        128 B/op     1 allocs/op
+BenchmarkRawParseCreateTable-4             1702528        7035 ns/op        512 B/op     1 allocs/op
+BenchmarkRawParseSelect1Parallel-4        40796870       283.1 ns/op         48 B/op     1 allocs/op
+BenchmarkRawParseSelect2Parallel-4        15305004       792.2 ns/op        128 B/op     1 allocs/op
+BenchmarkRawParseCreateTableParallel-4     6245776        1899 ns/op        512 B/op     1 allocs/op
+BenchmarkFingerprintSelect1-4             10991856        1091 ns/op         16 B/op     1 allocs/op
+BenchmarkFingerprintSelect2-4              4797531        2496 ns/op         16 B/op     1 allocs/op
+BenchmarkFingerprintCreateTable-4          2691900        4444 ns/op         16 B/op     1 allocs/op
+BenchmarkNormalizeSelect1-4               18488348       651.5 ns/op         16 B/op     1 allocs/op
+BenchmarkNormalizeSelect2-4               10289839        1161 ns/op         48 B/op     1 allocs/op
+BenchmarkNormalizeCreateTable-4            7202769        1644 ns/op        128 B/op     1 allocs/op
 PASS
-ok      github.com/pganalyze/pg_query_go/v18     258.376s
+ok       github.com/pganalyze/pg_query_go/v18     253.455s
 
 ```
 
