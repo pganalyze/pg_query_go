@@ -5,7 +5,7 @@
 * ...
 
 
-## 18.1.0     2026-09-30
+## 18.1.0     2026-12-08
 
 * Switch to versioning by Postgres major version, matching libpg_query
   - The Go module path is now `github.com/pganalyze/pg_query_go/v18`, update your
